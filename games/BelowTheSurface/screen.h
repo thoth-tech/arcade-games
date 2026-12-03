@@ -268,7 +268,7 @@ class GameOverScreen : public ScreenState
     private:
         bool run_once = false;
         int num_buttons = 2;
-        int offset = 300;
+        int offset = 0;
         vector<shared_ptr<Button>> menu_buttons;
         int selection = 0;
 
@@ -285,7 +285,7 @@ class WinScreen : public ScreenState
     private:
         bool run_once = false;
         int num_buttons = 2;
-        int offset = 320;
+        int offset = 115;
         vector<shared_ptr<Button>> menu_buttons;
         int selection = 0;
 
@@ -1000,10 +1000,11 @@ void WinScreen::update()
         stop_music();
         if (!sound_effect_playing("GameWin"))
             play_sound_effect("GameWin");
+
         for(int i = 0; i < num_buttons; i++)
         {
             string text = get_win_text(i + 1);
-            shared_ptr<Button> test(new SmallButton(bitmap_named("ButtonSmall"), offset, i, text, 20, COLOR_BLACK, COLOR_RED));
+            shared_ptr<Button> test(new SmallButton(bitmap_named("ButtonSmall"), offset, i, text, 10, COLOR_BLACK, COLOR_RED));
             offset += 60;
             menu_buttons.push_back(test);
         }
@@ -1014,16 +1015,45 @@ void WinScreen::update()
     string win_screen_text1 = "YOU WON";
     string win_screen_text2 = "GOOD JOB";
     font screen_font = font_named("DefaultFont");
-    int font_size = 80;
+    int font_text1 = 40;
+    int font_text2 = 20;
     bitmap win_bitmap = bitmap_named("WinScreen");
     color font_color = COLOR_WHITE_SMOKE;
 
     clear_screen(COLOR_BLACK);
     draw_bitmap("MenubgDark", 0, 0, option_to_screen());
 
-    draw_text(win_screen_text1, font_color, screen_font, font_size, pt.x - text_width(win_screen_text1, screen_font, font_size)/2, (pt.y - text_height(win_screen_text1, screen_font, font_size)/2) - 350, option_to_screen());
-    draw_bitmap(win_bitmap, pt.x - bitmap_width(win_bitmap)/2, 130, option_to_screen());
-    draw_text(win_screen_text2, font_color, screen_font, font_size - 20, pt.x - text_width(win_screen_text2, screen_font, font_size - 20)/2, (pt.y - text_height(win_screen_text2, screen_font, font_size - 20)/2) + 180, option_to_screen());
+    // Layout values tweaked for the 800x446 window size.
+    int text1_y = 12;
+    int text2_y = 62;
+    double win_bitmap_scale = 0.45;
+
+    draw_text(
+        win_screen_text1,
+        font_color,
+        screen_font,
+        font_text1,
+        pt.x - text_width(win_screen_text1, screen_font, font_text1)/2,
+        text1_y,
+        option_to_screen()
+    );
+
+    draw_bitmap(
+        win_bitmap,
+        pt.x - bitmap_width(win_bitmap)/2,
+        pt.y - bitmap_height(win_bitmap) / 2,
+        option_scale_bmp(win_bitmap_scale, win_bitmap_scale, option_to_screen())
+    );
+
+    draw_text(
+        win_screen_text2,
+        font_color,
+        screen_font,
+        font_text2,
+        pt.x - text_width(win_screen_text2, screen_font, font_text2)/2,
+        text2_y,
+        option_to_screen()
+    );
 
     draw_buttons(menu_buttons, selection);
     selection = button_selection(selection, num_buttons);
